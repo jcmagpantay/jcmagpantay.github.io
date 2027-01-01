@@ -1,0 +1,28 @@
+---
+import { profiles } from '../data/site';
+import { shown } from '../lib/links';
+import Icon from './Icon.astro';
+import TextLink from './TextLink.astro';
+
+interface Props {
+  /** Show names beside the logos. Logo-only links still carry an accessible name. */
+  labels?: boolean;
+}
+
+const { labels = false } = Astro.props;
+// The logo-only version sits under the navigation, which already links the CV.
+const items = labels ? profiles : profiles.filter(({ label }) => label !== 'CV');
+---
+
+<ul class:list={['profiles', { labels }]} aria-label="Profiles">
+  {
+    shown(items).map(({ label, href, icon }) => (
+      <li>
+        <TextLink href={href} aria-label={labels ? undefined : label} title={labels ? undefined : label}>
+          <Icon name={icon} />
+          {labels && label}
+        </TextLink>
+      </li>
+    ))
+  }
+</ul>

@@ -1,0 +1,38 @@
+---
+import { render, type CollectionEntry } from 'astro:content';
+import { site } from '../data/site';
+import { shown } from '../lib/links';
+import TextLink from './TextLink.astro';
+
+interface Props {
+  entry: CollectionEntry<'publications'>;
+}
+
+const { entry } = Astro.props;
+const { title, note, authors, equalContribution, venue, links, bibtex } = entry.data;
+const { Content } = await render(entry);
+---
+
+<li class="entry">
+  <h3>{title}{note && <span class="note"> {note}</span>}</h3>
+  {
+    authors.length > 0 && (
+      <p class="authors">
+        {authors.map((author, i) => (
+          <Fragment>{i > 0 && ', '}{author === site.authorName ? <strong>{author}</strong> : author}{i < equalContribution && '*'}</Fragment>
+        ))}
+      </p>
+    )
+  }
+  <div class="meta">
+    <span class="venue">{venue}</span>
+    {shown(links).map(({ label, href }) => <Fragment>{' '}<TextLink href={href}>[{label}]</TextLink></Fragment>)}
+    {bibtex && (
+      <details>
+        <summary>[BibTeX]</summary>
+        <pre><code>{bibtex.trim()}</code></pre>
+      </details>
+    )}
+  </div>
+  <div class="takeaway"><Content /></div>
+</li>

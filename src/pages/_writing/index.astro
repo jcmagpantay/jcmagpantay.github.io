@@ -1,0 +1,28 @@
+---
+import Base from '../../layouts/Base.astro';
+import { resolveHref } from '../../lib/links';
+import { formatDate, getPosts } from '../../lib/writing';
+
+const posts = await getPosts();
+---
+
+<Base page="writing" title="Writing">
+  <h1 class="page-title">Writing</h1>
+  {
+    posts.length ? (
+      <ul class="dated">
+        {posts.map(({ id, data }) => (
+          <li>
+            <time class="date" datetime={data.date.toISOString().slice(0, 10)}>{formatDate(data.date)}</time>
+            <span>
+              <a href={resolveHref(`/writing/${id}/`)}>{data.title}</a>
+              {data.readTime && <span class="date"> {data.readTime}</span>}
+            </span>
+          </li>
+        ))}
+      </ul>
+    ) : (
+      <p class="muted">Notes and technical write-ups coming soon.</p>
+    )
+  }
+</Base>

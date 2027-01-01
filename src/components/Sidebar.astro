@@ -1,0 +1,94 @@
+---
+import { nav, site } from '../data/site';
+import { resolveHref, shown } from '../lib/links';
+import ProfileLinks from './ProfileLinks.astro';
+import TextLink from './TextLink.astro';
+
+interface Props {
+  page: 'home' | 'writing';
+}
+
+const { page } = Astro.props;
+const Name = page === 'home' ? 'h1' : 'p';
+
+// Save a photo as src/assets/headshot.jpg (or .png / .webp) to replace the empty frame.
+const [photo] = Object.values(
+  import.meta.glob<{ default: ImageMetadata }>('../assets/headshot.{jpg,jpeg,png,webp}', { eager: true }),
+);
+---
+
+<header class="sidebar">
+  {
+    photo ? (
+      <img class="headshot" src={photo.default.src} width="210" height="210" alt={site.name} />
+    ) : (
+      <div class="headshot" aria-hidden="true" />
+    )
+  }
+  <Name class="name"><a href={resolveHref('/')}>{site.name}</a></Name>
+  <p class="role">{site.role[0]}<br />{site.role[1]}</p>
+
+  <nav aria-label="Main">
+    <ul>
+      {
+        shown(nav).map(({ label, href, from }) => (
+          <li class={`from-${from}`}>
+            <TextLink
+              href={href}
+              data-section={page === 'home' && href.startsWith('/#') ? href.slice(2) : undefined}
+              aria-current={page === 'writing' && label === 'Writing' ? 'page' : undefined}
+            >
+              {label}
+            </TextLink>
+          </li>
+        ))
+      }
+    </ul>
+  </nav>
+
+  <ProfileLinks />
+</header>
+
+<script>
+  // Scroll-spy. The reading line slides from the top of the viewport to the
+  // bottom as the page scrolls, so short closing sections still become active.
+  const links = [...document.querySelectorAll<HTMLAnchorElement>('[data-section]')];
+  const sections = links.map((link) => document.getElementById(link.dataset.section!)!);
+
+  if (links.length) {
+    let pinned = false; // a clicked section stays active until the reader scrolls
+
+    const activate = (index: number) =>
+      links.forEach((link, i) =>
+        i === index ? link.setAttribute('aria-current', 'true') : link.removeAttribute('aria-current'),
+      );
+
+    const update = () => {
+      if (pinned) return;
+      const range = document.documentElement.scrollHeight - innerHeight;
+      const line = range > 0 ? (scrollY / range) * innerHeight : 0;
+      activate(Math.max(0, sections.findLastIndex((s) => s.getBoundingClientRect().top <= line)));
+    };
+
+    const pinToHash = () => {
+      const index = sections.findIndex((s) => `#${s.id}` === location.hash);
+      pinned = index >= 0;
+      if (pinned) activate(index);
+      else update();
+    };
+
+    links.forEach((link, i) =>
+      link.addEventListener('click', () => {
+        pinned = true;
+        activate(i);
+      }),
+    );
+    for (const event of ['wheel', 'touchmove', 'keydown', 'pointerdown']) {
+      addEventListener(event, () => (pinned = false), { passive: true });
+    }
+    addEventListener('scroll', () => requestAnimationFrame(update), { passive: true });
+    addEventListener('resize', update);
+    addEventListener('hashchange', pinToHash);
+    pinToHash();
+  }
+</script>

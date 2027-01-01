@@ -1,0 +1,27 @@
+---
+import 'katex/dist/katex.min.css';
+import { getCollection, render } from 'astro:content';
+import TextLink from '../../components/TextLink.astro';
+import Base from '../../layouts/Base.astro';
+import { formatDate } from '../../lib/writing';
+
+export async function getStaticPaths() {
+  // Drafts can be previewed by URL in `npm run dev`; builds leave them out.
+  const posts = await getCollection('writing', ({ data }) => import.meta.env.DEV || !data.draft);
+  return posts.map((post) => ({ params: { id: post.id }, props: { post } }));
+}
+
+const { post } = Astro.props;
+const { title, date, description, readTime } = post.data;
+const { Content } = await render(post);
+---
+
+<Base page="writing" title={title} description={description}>
+  <article>
+    <h1 class="page-title">{title}</h1>
+    <p class="date post-date">
+      <time datetime={date.toISOString().slice(0, 10)}>{formatDate(date)}</time>{readTime && `, ${readTime}`}
+    </p>
+    <div class="prose"><Content components={{ a: TextLink }} /></div>
+  </article>
+</Base>

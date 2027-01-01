@@ -1,0 +1,24 @@
+---
+title: "Post template"
+date: 2027-01-01
+description: "Starting point for new posts. Never listed or built while draft is true."
+readTime: "1 min"
+draft: true
+---
+
+Copy this file to start a post, then set `draft: false`. Inline math such as $\gamma \in [0, 1)$ works, and so do display equations:
+
+$$
+J(\pi) = \mathbb{E}_{\pi}\left[\sum_{t=0}^{\infty} \gamma^{t} r_t\right]
+$$
+
+## Code
+
+```python
+def discounted_return(rewards, gamma=0.99):
+    """Sum rewards backwards in time."""
+    total = 0.0
+    for r in reversed(rewards):
+        total = r + gamma * total
+    return total
+```

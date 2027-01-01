@@ -1,0 +1,92 @@
+---
+import { getCollection } from 'astro:content';
+import ProfileLinks from '../components/ProfileLinks.astro';
+import Publication from '../components/Publication.astro';
+import TextLink from '../components/TextLink.astro';
+import { experience } from '../data/experience';
+import { news } from '../data/news';
+import { projects } from '../data/projects';
+import { shown } from '../lib/links';
+import Base from '../layouts/Base.astro';
+
+const publications = (await getCollection('publications')).sort((a, b) => a.data.order - b.data.order);
+---
+
+<Base page="home">
+  <section id="about" aria-labelledby="about-heading">
+    <h2 id="about-heading">Hi, I’m JM</h2>
+    <p>
+      I am a Computer Science senior at the University of the Philippines Los Baños (expected August 2027) and a machine
+      learning researcher at the MALAIA Laboratory. My research interests sit at the intersection of reinforcement
+      learning, empirical machine learning, and AI for scientific discovery.
+    </p>
+    <p>
+      For my undergraduate thesis, I study when reward signals alone suffice for reinforcement learning agents operating
+      under state-dependent observation corruption—and when an auxiliary observation-prediction objective becomes
+      necessary. Previously, I co-authored an explainable ML study on socioeconomic determinants of graduate starting
+      salaries, accepted at MLMI 2026.
+    </p>
+    <p>
+      Outside university research, I am an AI Research &amp; Development Intern at Early Reflections (Tokyo), prototyping
+      <em>Apprentice</em> to model how senior experts make decisions beyond document retrieval, and an ML Engineering Intern at
+      GCash (Mynt, Inc.), working on federated data architecture and ML platform modernization.
+    </p>
+    <ProfileLinks labels />
+  </section>
+
+  <section id="news" aria-labelledby="news-heading">
+    <h2 id="news-heading">News</h2>
+    <ul class="dated">
+      {news.map(({ date, text }) => <li><span class="date">{date}</span><span set:html={text} /></li>)}
+    </ul>
+  </section>
+
+  <section id="research" aria-labelledby="research-heading">
+    <div class="heading-row">
+      <h2 id="research-heading">Research</h2>
+      {publications.some(({ data }) => data.equalContribution > 0) && <p class="legend">* Equal contribution</p>}
+    </div>
+    <ul>
+      {publications.map((entry) => <Publication entry={entry} />)}
+    </ul>
+  </section>
+
+  <section id="experience" aria-labelledby="experience-heading">
+    <h2 id="experience-heading">Experience</h2>
+    <ul>
+      {
+        experience.map(({ title, dates, text }) => (
+          <li class="entry">
+            <h3>{title}</h3>
+            <p class="meta">{dates}</p>
+            <p class="takeaway" set:html={text} />
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="projects" aria-labelledby="projects-heading">
+    <h2 id="projects-heading">Selected Projects</h2>
+    <ul>
+      {
+        projects.map(({ title, meta, text, links = [] }) => (
+          <li class="entry compact">
+            <h3>{title}</h3>
+            <span class="meta">{meta}{shown(links).map(({ label, href }) => <Fragment>{' '}<TextLink href={href}>[{label}]</TextLink></Fragment>)}</span>
+            <p class="takeaway">{text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </section>
+
+  <section id="education" aria-labelledby="education-heading">
+    <h2 id="education-heading">Education</h2>
+    <div class="entry">
+      <h3>University of the Philippines Los Baños</h3>
+      <p class="meta">B.S. in Computer Science (Expected Aug 2027)</p>
+      <p class="takeaway">University Scholar (2023–2025)</p>
+    </div>
+  </section>
+</Base>
