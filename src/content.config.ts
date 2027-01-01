@@ -8,9 +8,8 @@ const publications = defineCollection({
   schema: z.object({
     title: z.string(),
     note: z.string().optional(),
+    // End a name with * to mark equal contribution.
     authors: z.array(z.string()).default([]),
-    // How many of the leading authors contributed equally (marked with *).
-    equalContribution: z.number().default(0),
     venue: z.string(),
     order: z.number(),
     links: z.array(z.object({ label: z.string(), href: z.string() })).default([]),

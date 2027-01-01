@@ -8,7 +8,6 @@ authors:
   - John Michael C. Magpantay
   - Geoffrey Gabriel F. Lapaña
   - Carl Angelo G. Angcana
-equalContribution: 4
 links:
   - { label: "Write-up", href: "[WRITEUP_URL_PLACEHOLDER]" }
   - { label: "Prototype", href: "[PROTOTYPE_URL_PLACEHOLDER]" }

@@ -44,7 +44,7 @@ const publications = (await getCollection('publications')).sort((a, b) => a.data
   <section id="research" aria-labelledby="research-heading">
     <div class="heading-row">
       <h2 id="research-heading">Research</h2>
-      {publications.some(({ data }) => data.equalContribution > 0) && <p class="legend">* Equal contribution</p>}
+      {publications.some(({ data }) => data.authors.some((author) => author.endsWith('*'))) && <p class="legend">* Equal contribution</p>}
     </div>
     <ul>
       {publications.map((entry) => <Publication entry={entry} />)}
